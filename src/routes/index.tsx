@@ -16,7 +16,7 @@ import OrderHistoryPage from '@/modules/order/pages/OrderHistoryPage';
 import OrderTrackingPage from '@/modules/order/pages/OrderTrackingPage';
 import OrderSuccessPage from '@/modules/order/pages/OrderSuccessPage';
 import RootRedirect from './components/RootRedirect';
-
+import SearchPage from '@/modules/product/pages/SearchPage';
 
 
 export const router = createBrowserRouter([
@@ -32,6 +32,7 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: 'products/:id', element: <ProductDetailPage /> },
       { path: 'cart', element: <CartPage /> },
+      { path: 'search', element: <SearchPage /> },
     ],
   },
 

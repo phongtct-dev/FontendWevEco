@@ -4,11 +4,15 @@ import { router } from '@/routes';
 // Import Provider mới
 import './App.css';
 import { AuthProvider } from './contexts/AuthProvider';
+import { ErrorBoundary } from './components/layout/ErrorBoundary';
 
 function App() {
   return (
     <AuthProvider>
-      <RouterProvider router={router} />
+      <ErrorBoundary>
+          <RouterProvider router={router} />
+      </ErrorBoundary>
+      
     </AuthProvider>
   );
 }

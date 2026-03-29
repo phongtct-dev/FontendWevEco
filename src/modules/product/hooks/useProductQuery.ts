@@ -9,6 +9,7 @@ export interface ProductQueryParams {
   isPromotion?: string | boolean;
   "price[gte]"?: string | number;
   "price[lte]"?: string | number;
+  "ratingsAverage[gte]"?: string | number;
   [key: string]: string | number | boolean | undefined; 
 }
 
@@ -37,12 +38,12 @@ export const useProductQuery = () => {
 
   // ✅ Case 1: redirect sang search
   if (shouldRedirect && pathname !== '/search') {
-    navigate(`/search?${updated.toString()}`);
+    navigate(`/home/search?${updated.toString()}`);
     return;
   }
 
   // ✅ Case 2: đang ở search → update URL
-  if (pathname === '/search') {
+  if (pathname === '/home/search') {
     setSearchParams(updated);
   }
 

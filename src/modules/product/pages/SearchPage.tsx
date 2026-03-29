@@ -8,6 +8,7 @@ import { SmartFilter } from '../components/SmartFilter';
 import ProductCard from '@/components/ui/ProductCard';
 import SortBar from '../components/ProductFilters';
 import { type Product } from '@/types/product';
+import AppPagination from '@/components/ui/AppPagination';
 
 const SearchPage: React.FC = () => {
   // 1. Lấy params và hàm update từ URL Hook
@@ -18,7 +19,8 @@ const SearchPage: React.FC = () => {
     products, 
     results, 
     isLoading, 
-    isPlaceholderData 
+    isPlaceholderData,
+    pagination
   } = useProducts(); 
 
   return (
@@ -82,6 +84,17 @@ const SearchPage: React.FC = () => {
                   </Box>
                 )}
               </Grid>
+
+              {products.length > 0 && (
+                <Box sx={{ mt: 6, display: 'flex', justifyContent: 'center' }}>
+                  <AppPagination 
+                    metadata={pagination} 
+                    onPageChange={(p) => updateParams({ page: p })}
+                    onLimitChange={(l) => updateParams({ limit: l, page: 1 })}
+                    disabled={isLoading || isPlaceholderData}
+                  />
+                </Box>
+              )}
             </Box>
           </Grid>
         </Grid>

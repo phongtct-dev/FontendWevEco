@@ -1,4 +1,3 @@
-// src/modules/admin/services/adminService.ts
 import apiClient from '@/api/apiClient';
 import type { ApiResponse, BaseQueryParams } from '@/types/api';
 import type { 
@@ -12,15 +11,13 @@ import type {
 } from '@/types/admin';
 import { cleanParams } from '@/utils/api-helper';
 
-
-
-// 1. Interface cho dữ liệu thô trả về từ Backend (Danh sách khách hàng)
-interface RawCustomerResponse {
-  result: number; 
-  data: Customer[];
+// 1. Khai báo Interface mô tả chính xác Payload của Backend
+interface UserListPayload<T> {
+  total?: number;
+  result?: number;
+  results?: number;
+  data: T[];
 }
-
-
 
 export const adminService = {
   getRevenueStats: async (): Promise<RevenueStats> => {
@@ -38,28 +35,43 @@ export const adminService = {
     return data.data;
   },
 
-  // Đổi tên thống nhất là toggleStatus để các module khác gọi dễ dàng
   toggleStatus: async (id: string): Promise<{ message: string }> => {
     const { data } = await apiClient.patch<ApiResponse<{ message: string }>>(`/admin/togglestatus/${id}`);
     return data.data;
   },
 
+  // --- Quản lý Nhân viên (Staff/Shipper) ---
   getEmployees: async (params: BaseQueryParams): Promise<EmployeeListContainer> => {
     const sanitizedParams = cleanParams(params);
-    const { data } = await apiClient.get<ApiResponse<EmployeeListContainer>>('/admin/users', { 
-      params: sanitizedParams 
+    
+    // Sử dụng UserListPayload<Employee> thay vì any
+    const { data } = await apiClient.get<ApiResponse<UserListPayload<Employee>>>('/admin/users', { 
+      params: { ...sanitizedParams, role: params.role || 'staff' } 
     });
-    // Lưu ý: data ở đây là ApiResponse, data.data là EmployeeListContainer
-    return data.data;
+
+    const payload = data.data;
+    const limit = Number(params.limit) || 10;
+    const currentPage = Number(params.page) || 1;
+    const totalItems = payload.total || payload.result || payload.results || payload.data?.length || 0;
+
+    return {
+      results: payload.result || payload.results || 0,
+      data: payload.data || [], 
+      pagination: {
+        totalItems,
+        limit,
+        currentPage,
+        totalPages: Math.ceil(totalItems / limit) || 1
+      }
+    } as unknown as EmployeeListContainer; // Ép kiểu an toàn về Container
   },
 
-  
   // --- Quản lý khách hàng ---
   getCustomers: async (params: BaseQueryParams): Promise<CustomerListContainer> => {
     const sanitizedParams = cleanParams(params);
     
-    // Sử dụng RawCustomerResponse thay cho any
-    const { data } = await apiClient.get<ApiResponse<RawCustomerResponse>>('/admin/users', { 
+    // Sử dụng UserListPayload<Customer> thay vì any
+    const { data } = await apiClient.get<ApiResponse<UserListPayload<Customer>>>('/admin/users', { 
       params: { ...sanitizedParams, role: params.role || 'user' } 
     });
 
@@ -67,11 +79,10 @@ export const adminService = {
     const limit = Number(params.limit) || 10;
     const currentPage = Number(params.page) || 1;
 
-    // Giả lập phân trang dựa trên field 'result' của Backend
-    const totalItems = payload.result || 0; 
+    const totalItems = payload.total || payload.result || payload.results || payload.data?.length || 0; 
 
     return {
-      data: payload.data,
+      data: payload.data || [], 
       pagination: {
         totalItems: totalItems,
         limit: limit,
@@ -80,7 +91,4 @@ export const adminService = {
       }
     };
   },
-
-  // --- Khóa/Mở tài khoản ---
-
 };

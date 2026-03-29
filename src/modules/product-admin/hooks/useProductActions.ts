@@ -4,6 +4,7 @@ import { productService } from '../services/productService';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import type { ApiError } from '@/types/api';
+import { getErrorMessage } from '@/utils/error-helper';
 
 export const useProductActions = () => {
   const queryClient = useQueryClient();
@@ -15,7 +16,7 @@ export const useProductActions = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Lỗi khi tạo');
+      toast.error(getErrorMessage(error) || 'Lỗi khi tạo');
     },
   });
 
@@ -26,7 +27,7 @@ export const useProductActions = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Lỗi khi cập nhật');
+      toast.error(getErrorMessage(error) || 'Lỗi khi cập nhật');
     },
   });
 
@@ -37,7 +38,7 @@ export const useProductActions = () => {
       queryClient.invalidateQueries({ queryKey: ['admin-products'] });
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Lỗi khi xóa');
+      toast.error(getErrorMessage(error) || 'Lỗi khi xóa');
     },
   });
 

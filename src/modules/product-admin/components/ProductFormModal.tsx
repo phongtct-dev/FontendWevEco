@@ -31,7 +31,7 @@ const ProductSchema = Yup.object().shape({
 
 export const ProductFormModal: React.FC<Props> = ({ open, onClose, initialData, onSubmit }) => {
   // Lấy dữ liệu category. Lưu ý: data ở đây là CategoryData
-  const { data: categoryData } = useCategories();
+  const { data: categoryData } = useCategories({});
 
   const handleSubmit = async (values: ProductFormValues) => {
     const formData = new FormData();

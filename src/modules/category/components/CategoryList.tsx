@@ -32,7 +32,7 @@ const CategoryItem: React.FC<ICategoryItemProps> = ({ name, image, active, onCli
 
 const CategoryList: React.FC<{ onSelect: (id: string) => void; activeId?: string }> = ({ onSelect, activeId }) => {
   // Hook lúc này trả về CategoryData (có .categories và .pagination)
-  const { data, isLoading } = useCategories();
+  const { data, isLoading } = useCategories({limit: 10});
 
   if (isLoading) return <Skeleton variant="rectangular" height={100} />;
 

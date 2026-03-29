@@ -14,6 +14,7 @@ import { AxiosError } from 'axios';
 import { promotionService } from '../services/promotionService';
 import type { Product, PromotionPayload } from '@/types/product';
 import type { ApiError } from '@/types/api';
+import { getErrorMessage } from '@/utils/error-helper';
 
 const PromotionSchema = Yup.object().shape({
   discountPercent: Yup.number().min(1, 'Tối thiểu 1%').max(90, 'Tối đa 90%').required('Bắt buộc'),
@@ -37,7 +38,7 @@ export const UpdatePromotionModal: React.FC<Props> = ({ open, onClose, product }
       queryClient.invalidateQueries({ queryKey: ['admin-promotions'] });
       onClose();
     },
-    onError: (error) => toast.error(error.response?.data?.message || 'Lỗi cập nhật')
+    onError: (error) => toast.error(getErrorMessage(error) || 'Lỗi cập nhật')
   });
 
   if (!product) return null;

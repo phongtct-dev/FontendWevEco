@@ -6,6 +6,7 @@ import type { AxiosError } from "axios";
 import { useNavigate, useLocation } from "react-router-dom"; // Thêm useLocation để redirect chuẩn
 import { authService } from "../services/authService";
 import toast from "react-hot-toast";
+import { getErrorMessage } from "@/utils/error-helper";
 
 export const useSignIn = () => {
   const navigate = useNavigate();
@@ -36,7 +37,7 @@ export const useSignIn = () => {
       }
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Đăng nhập thất bại');
+      toast.error(getErrorMessage(error) || 'Đăng nhập thất bại');
     }
   });
 };

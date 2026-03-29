@@ -6,6 +6,7 @@ import type { Product } from '@/types/product';
 import toast from 'react-hot-toast';
 import type { ApiError } from '@/types/auth';
 import type { AxiosError } from 'axios';
+import { getErrorMessage } from '@/utils/error-helper';
 
 const CART_STORAGE_KEY = 'eco_shop_local_cart';
 
@@ -89,7 +90,7 @@ export const useCart = () => {
     },
      onError: (error: AxiosError<ApiError>) => {
 
-      toast.error(error.response?.data?.message || 'Lỗi cập nhật số lượng');
+      toast.error(getErrorMessage(error) || 'Lỗi cập nhật số lượng');
 
     },
   });

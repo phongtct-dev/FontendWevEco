@@ -3,6 +3,7 @@ import React from 'react';
 import { Stack, Typography, Box, Avatar, Skeleton } from '@mui/material';
 import { useCategories } from '../hooks/useCategories';
 import { styled } from '@mui/material/styles';
+import type { Category } from '@/types/category';
 
 const CategoryItem = styled(Box)(({ theme }) => ({
   display: 'flex',
@@ -18,7 +19,7 @@ const CategoryItem = styled(Box)(({ theme }) => ({
 }));
 
 export const CategoryNav: React.FC = () => {
-  const { data: categories, isLoading, error } = useCategories();
+  const { data, isLoading, error } = useCategories({});
 
   if (isLoading) return <Box sx={{ display: 'flex', gap: 2 }}><Skeleton variant="circular" width={60} height={60} /></Box>;
   if (error) return null;
@@ -29,7 +30,7 @@ export const CategoryNav: React.FC = () => {
       spacing={4} 
       sx={{ overflowX: 'auto', py: 2, '&::-webkit-scrollbar': { display: 'none' } }}
     >
-      {categories?.map((category) => (
+      {data?.categories?.map((category: Category) => (
         <CategoryItem key={category._id}>
           <Avatar
             src={category.image}

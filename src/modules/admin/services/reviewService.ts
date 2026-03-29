@@ -1,38 +1,60 @@
 import apiClient from '@/api/apiClient';
 import type { ApiResponse, BaseQueryParams } from '@/types/api';
-import type { Review, ReviewListContainer } from '@/types/review';
+import type { Review, ReviewListContainer, CreateReviewPayload } from '@/types/review';
 import { cleanParams } from '@/utils/api-helper';
 
+// 1. Tạo Interface bóc tách payload từ Backend, KHÔNG dùng `any`
+interface ReviewPayload {
+  total?: number;
+  results?: number;
+  data: Review[];
+}
+
 export const reviewService = {
-  // 1. Lấy toàn bộ Review (Admin)
+  // Lấy toàn bộ Review (Admin)
   getAllReviews: async (params: BaseQueryParams): Promise<ReviewListContainer> => {
     const sanitizedParams = cleanParams(params);
     
-    // Lưu ý: Backend trả về ApiResponse<Review[]>
-    const { data } = await apiClient.get<ApiResponse<Review[]>>('/review/admin/all', {
+    // Gọi API với Type an toàn
+    const { data } = await apiClient.get<ApiResponse<ReviewPayload>>('/review/admin/all', {
       params: sanitizedParams,
     });
 
-    const reviews = data.data; // Đây là mảng []
+    const payload = data.data; 
+    const reviews = payload.data || []; 
     const limit = Number(params.limit) || 10;
     const currentPage = Number(params.page) || 1;
+
+    // Lấy biến total từ Backend để chia trang
+    const totalItems = payload.total || payload.results || reviews.length;
 
     return {
       data: reviews,
       pagination: {
-        // Vì Backend của bạn hiện tại chưa trả về trường 'total', 
-        // chúng ta tạm lấy reviews.length làm totalItems để hiện trang 1.
-        totalItems: reviews.length, 
+        totalItems, 
         limit,
         currentPage,
-        totalPages: Math.ceil(reviews.length / limit) || 1,
+        totalPages: Math.ceil(totalItems / limit) || 1,
       },
     };
   },
 
-  // 2. Ẩn/Hiện Review
+  // Ẩn/Hiện Review
   toggleReviewStatus: async (id: string): Promise<Review> => {
     const { data } = await apiClient.patch<ApiResponse<Review>>(`/review/toggle/${id}`);
     return data.data;
   },
+
+  // Lấy review của 1 sản phẩm
+  getProductReviews: async (productId: string, params?: BaseQueryParams): Promise<Review[]> => {
+    const { data } = await apiClient.get<ApiResponse<ReviewPayload>>(`/review/product/${productId}`, { params });
+    // Trả về mảng data
+    return data.data.data || []; 
+  },
+
+  // Khách hàng viết review mới
+  createReview: async (payload: CreateReviewPayload): Promise<Review> => {
+    const { data } = await apiClient.post<ApiResponse<Review>>("/review", payload);
+    return data.data;
+  }
 };

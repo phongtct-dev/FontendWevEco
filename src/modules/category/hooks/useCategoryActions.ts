@@ -4,6 +4,7 @@ import { categoryService } from '../services/categoryService';
 import toast from 'react-hot-toast';
 import { AxiosError } from 'axios';
 import type { ApiError } from '@/types/api';
+import { getErrorMessage } from '@/utils/error-helper';
 
 export const useCategoryActions = () => {
   const queryClient = useQueryClient();
@@ -28,7 +29,7 @@ export const useCategoryActions = () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Lỗi khi cập nhật');
+      toast.error(getErrorMessage(error) || 'Lỗi khi cập nhật');
     }
   });
 
@@ -39,7 +40,7 @@ export const useCategoryActions = () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
     },
     onError: (error: AxiosError<ApiError>) => {
-      toast.error(error.response?.data?.message || 'Không thể xóa danh mục');
+      toast.error(getErrorMessage(error) || 'Không thể xóa danh mục');
     }
   });
 

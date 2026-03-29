@@ -4,28 +4,35 @@ import type { ApiResponse, BaseQueryParams } from '@/types/api';
 import type { Voucher, VoucherListContainer, CreateVoucherPayload } from '@/types/voucher';
 import { cleanParams } from '@/utils/api-helper';
 
-interface RawVoucherResponse {
-  results: number; // Backend trả về trường này
-  data: Voucher[];  // Backend trả về mảng nằm trong data
+// 1. Khai báo đúng cấu trúc JSON lồng nhau của Backend
+interface BackendPayload {
+  total?: number;   // Tổng số trong DB (Ta sẽ thêm ở Backend)
+  results: number;  // Số lượng trang hiện tại
+  data: Voucher[];  // Mảng thực sự
 }
 
 export const voucherService = {
-  // 1. Lấy danh sách (Backend là /voucher/all)
   getAllVouchers: async (params: BaseQueryParams): Promise<VoucherListContainer> => {
     const sanitizedParams = cleanParams(params);
     
-    const { data } = await apiClient.get<ApiResponse<RawVoucherResponse>>(
+    // Gọi API
+    const response = await apiClient.get<ApiResponse<BackendPayload>>(
       API_ENDPOINTS.VOUCHER.ADMIN_ALL, 
       { params: sanitizedParams }
     );
 
-    const payload = data.data;
+    // 2. Bóc tách chính xác theo JSON bạn gửi
+    const payload = response.data.data; // Đây là object { results: 5, data: [...] }
+    const vouchers = payload.data || []; // Đây mới là mảng Voucher
+    
     const limit = Number(params.limit) || 10;
     const currentPage = Number(params.page) || 1;
-    const totalItems = payload.results || 0; // Giả lập dựa trên results hoặc dùng total nếu có
+    
+    // 3. Ưu tiên lấy total (tổng DB). Nếu Backend chưa có thì đành lấy results
+    const totalItems = payload.total || payload.results || vouchers.length;
 
     return {
-      data: payload.data,
+      data: vouchers,
       pagination: {
         totalItems,
         limit,
@@ -35,20 +42,13 @@ export const voucherService = {
     };
   },
 
-  // 2. Tạo mới (Backend là /voucher/create)
   createVoucher: async (payload: CreateVoucherPayload): Promise<Voucher> => {
-    const { data } = await apiClient.post<ApiResponse<Voucher>>(
-      API_ENDPOINTS.VOUCHER.ADMIN_CREATE, 
-      payload
-    );
+    const { data } = await apiClient.post<ApiResponse<Voucher>>(API_ENDPOINTS.VOUCHER.ADMIN_CREATE, payload);
     return data.data;
   },
 
-  // 3. Khóa voucher (Backend là /voucher/lock/:id)
   lockVoucher: async (id: string): Promise<Voucher> => {
-    const { data } = await apiClient.patch<ApiResponse<Voucher>>(
-      API_ENDPOINTS.VOUCHER.ADMIN_LOCK(id)
-    );
+    const { data } = await apiClient.patch<ApiResponse<Voucher>>(API_ENDPOINTS.VOUCHER.ADMIN_LOCK(id));
     return data.data;
   }
 };
